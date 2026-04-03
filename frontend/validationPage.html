@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validation Page - TicketIST</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>TicketIST - Validation Page</h1>
+    </header>
+
+    <div class="content-container">
+        <button onclick="navigateTo('validateTicket.html')" class="action-button">Validate Ticket</button>
+        <button onclick="navigateTo('createTicket.html')" class="action-button">Insert New Ticket</button>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 TicketIST.</p>
+    </footer>
+
+    <script>
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+    </script>
+</body>
+</html>

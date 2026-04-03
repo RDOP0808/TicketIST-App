@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validate Ticket</title>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        async function handleValidateTicket(event) {
+            event.preventDefault();
+
+            const ticketId = document.getElementById("ticketId").value;
+            try {
+                const response = await fetch(`http://127.0.0.1:8080/validateTicket/${ticketId}`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    credentials: "include"
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    alert("Error validating ticket: " + errorText);
+                    return;
+                }
+
+                const ticketDto = await response.json();
+                console.log("Ticket validation successful:", ticketDto);
+
+                // Show the validation code, owner's name, and the "Use" button
+                document.getElementById("validationResult").innerHTML = `
+                    <p><strong>Validation Code:</strong> ${ticketDto.validationCode}</p>
+                    <p><strong>Owner's Name:</strong> ${ticketDto.ownerName}</p>
+                    <p><strong>Owner's Phone Number:</strong> ${ticketDto.phoneNumber}</p>
+                    <button id="useTicketBtn" onclick="handleUseTicket(${ticketId}, '${ticketDto.validationCode}')">Use</button>
+                `;
+            } catch (error) {
+                console.error("Error during ticket validation:", error);
+                alert("An error occurred. Please try again.");
+            }
+        }
+
+        // Handle ticket usage - sets ticket as unusable and validated
+        async function handleUseTicket(ticketId, validationCode) {
+            const userConfirmation = confirm(
+                `Warning: Please ensure the validation code (${validationCode}) matches the code received via SMS from the users phone number. Proceed to use the ticket?`
+            );
+
+            if (!userConfirmation) {
+                alert("Action canceled. Please verify the validation code before proceeding.");
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://127.0.0.1:8080/tickTicket/${ticketId}`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    credentials: "include"
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    alert("Error using the ticket: " + errorText);
+                    return;
+                }
+
+                alert("Ticket used successfully!");
+
+                document.getElementById("useTicketBtn").disabled = true;
+                document.getElementById("useTicketBtn").innerText = "Ticket Used";
+            } catch (error) {
+                console.error("Error during ticket usage:", error);
+                alert("An error occurred while using the ticket.");
+            }
+        }
+    </script>
+</head>
+<body>
+    <header>
+        <h1>Validate Ticket</h1>
+    </header>
+
+    <div class="form-container">
+        <form id="validateTicketForm" onsubmit="handleValidateTicket(event)">
+            <input type="number" id="ticketId" name="ticketId" placeholder="Enter Ticket ID" required>
+            <button type="submit">Validate Ticket</button>
+        </form>
+    </div>
+
+    <div id="validationResult" class="result-container">
+        <!-- The validation result and "Use" button will appear here -->
+    </div>
+
+    <footer>
+        <p>&copy; 2024 TicketIST.</p>
+    </footer>
+</body>
+</html>

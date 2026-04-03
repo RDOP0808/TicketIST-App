@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Ticket - TicketIST</title>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        async function handleCreateTicket(event) {
+            event.preventDefault();
+
+            const formData = {
+                eventId: document.getElementById("eventId").value,
+                seat: document.getElementById("seat").value,
+                price: document.getElementById("price").value
+            };
+
+            try {
+                const response = await fetch("http://127.0.0.1:8080/createTicket", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(formData),
+                    credentials: "include"
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error("Server error response:", errorText);
+                    alert("Failed to create ticket: " + errorText);
+                    return;
+                }
+
+                const result = await response.text();
+                console.log("Ticket created successfully:", result);
+                alert("Ticket created successfully!");
+            } catch (error) {
+                console.error("Error during ticket creation:", error);
+                alert("An error occurred while creating the ticket. Please try again.");
+            }
+        }
+
+        async function handleLogout(event) {
+            event.preventDefault();
+
+            try {
+                const response = await fetch("http://127.0.0.1:8080/logout", {
+                    method: "POST",
+                    credentials: "include"
+                });
+
+                if (response.ok) {
+                    console.log("Logged out successfully");
+                    alert("You have logged out successfully.");
+                    window.location.href = "/login";
+                } else {
+                    const errorText = await response.text();
+                    console.error("Logout failed:", errorText);
+                    alert("Failed to log out: " + errorText);
+                }
+            } catch (error) {
+                console.error("Error during logout:", error);
+                alert("An error occurred while logging out. Please try again.");
+            }
+        }
+    </script>
+</head>
+<body>
+    <header>
+        <h1>Create Ticket</h1>
+    </header>
+
+    <div class="form-container">
+        <form id="createTicketForm" onsubmit="handleCreateTicket(event)">
+            <input type="number" id="eventId" name="eventId" placeholder="Event ID" required>
+            <input type="text" id="seat" name="seat" placeholder="Seat Number">
+            <input type="text" id="price" name="price" placeholder="Ticket Price" required>
+            <button type="submit">Create Ticket</button>
+        </form>
+    </div>
+
+    <div class="logout-container"></div>
+        <button onclick="handleLogout(event)">Logout</button>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 TicketIST.</p>
+    </footer>
+</body>
+</html>

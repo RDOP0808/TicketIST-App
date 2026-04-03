@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sell Ticket - TicketIST</title>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        // This function will be used to submit the new price for the ticket
+        async function submitNewPrice(ticketId) {
+            const newPrice = document.getElementById('newPrice').value.trim();
+
+
+            if (newPrice === '' || isNaN(newPrice) || parseFloat(newPrice) <= 0) {
+                alert("Please enter a valid price.");
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://127.0.0.1:8080/myTickets/${ticketId}?new_price=${encodeURIComponent(newPrice)}`, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    credentials: "include" // Send the session cookie
+                });
+
+                if (!response.ok) {
+                    throw new Error("Failed to list ticket for resale.");
+                }
+
+                alert("Ticket listed for resale successfully!");
+                window.location.href = "myTickets.html"; // Redirect back to tickets list
+            } catch (error) {
+                console.error("Error selling ticket:", error);
+                alert("Unable to list ticket for resale. Please try again.");
+            }
+        }
+    </script>
+</head>
+<body>
+    <header>
+        <h1>Sell Ticket</h1>
+        <p>Enter the price you want to sell the ticket for.</p>
+    </header>
+
+    <div class="ticket-form-container">
+        <form id="sellTicketForm" onsubmit="event.preventDefault(); submitNewPrice(ticketId);">
+            <label for="newPrice">New Price ($): </label>
+            <input type="text" id="newPrice" name="newPrice" required placeholder="Enter price">
+            <button type="submit">List for Resale</button>
+        </form>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 TicketIST.</p>
+    </footer>
+
+    <script>
+        // Get ticketId from URL (passed via query parameter or URL path)
+        const urlParams = new URLSearchParams(window.location.search);
+        const ticketId = urlParams.get('ticketId');
+    </script>
+</body>
+</html>

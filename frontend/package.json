@@ -1,0 +1,17 @@
+{
+  "name": "frontend",
+  "version": "1.0.0",
+  "description": "Frontend for the TicketIST application",
+  "main": "index.html",
+  "scripts": {
+    "start": "http-server ./",
+    "build": "echo \"No build step defined\""
+  },
+  "author": "nome",
+  "license": "ISC",
+  "dependencies": {
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

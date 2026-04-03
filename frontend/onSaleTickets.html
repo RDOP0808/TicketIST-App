@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tickets on Sale - TicketIST</title>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        async function fetchTicketsOnSale() {
+            try {
+                const response = await fetch("http://127.0.0.1:8080/tickets/onSale");
+                
+                const tickets = await response.json();
+
+                const ticketsContainer = document.getElementById("tickets-list");
+
+                if (tickets.length === 0) {
+                    ticketsContainer.innerHTML = '<p>No tickets are currently on sale.</p>';
+                    return;
+                }
+
+                tickets.forEach(ticket => {
+                    const ticketItem = document.createElement("div");
+                    ticketItem.className = "ticket-item";
+                    ticketItem.innerHTML = `
+                        <h3>Event: ${ticket.eventName}</h3>
+                        <p>Seat: ${ticket.seat}</p>
+                        <p>Price: ${ticket.price != null ? '$' + ticket.price : 'N/A'}</p> 
+                        <p>Event Date: ${new Date(ticket.eventDate).toLocaleString()}</p>
+                        <button onclick="buyTicket(${ticket.id})">Buy Ticket</button>
+                    `;
+                    ticketsContainer.appendChild(ticketItem);
+                });
+            } catch (error) {
+                console.error("Error fetching tickets on sale:", error);
+                alert("Could not fetch tickets on sale.");
+            }
+        }
+
+        async function buyTicket(ticketId) {
+        try {
+            const response = await fetch(`http://127.0.0.1:8080/tickets/${ticketId}/buy`, {
+                method: "POST",
+                credentials: "include"
+            });
+
+            if (response.ok) {
+                alert("Ticket purchased successfully!");
+                window.location.reload();
+            } else {
+                const error = await response.text();
+                alert("Purchase failed: " + error);
+            }
+        } catch (error) {
+            console.error("Error purchasing ticket:", error);
+            alert("An error occurred during purchase.");
+        }
+    }
+
+
+        window.onload = fetchTicketsOnSale;
+    </script>
+</head>
+<body class="my-page">
+    <header>
+        <h1>Tickets On Sale</h1>
+        <p>Browse through tickets that are available for sale.</p>
+    </header>
+
+    <div id="tickets-list" class="tickets-container">
+    </div>
+
+    <footer>
+        <p>&copy; 2024 TicketIST.</p>
+    </footer>
+</body>
+</html>

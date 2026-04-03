@@ -1,0 +1,6 @@
+ Isto é só para mim hehe, depois é para apagar 
+ 
+CREATE DATABASE ticket_ist_db;
+psql -U ritapessoa -d ticket_ist_db
+psql -U ritapessoa -d ticket_ist_db -f create_tables.sh
+psql -U ritapessoa -d ticket_ist_db -f populate_db.sh  

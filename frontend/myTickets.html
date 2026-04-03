@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Tickets - TicketIST</title>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        async function fetchMyTickets() {
+            try {
+                const response = await fetch("http://127.0.0.1:8080/myTickets", {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    credentials: "include"  
+                });
+    
+                if (!response.ok) {
+                    throw new Error("Failed to fetch tickets. Status: " + response.status);
+                }
+    
+                const tickets = await response.json();
+                displayTickets(tickets);
+            } catch (error) {
+                console.error("Error fetching tickets:", error);
+            }
+        }
+    
+        function displayTickets(tickets) {
+            const container = document.getElementById("tickets-container");
+            container.innerHTML = "";
+    
+            if (tickets.length === 0) {
+                container.innerHTML = "<p>You currently have no tickets.</p>";
+                return;
+            }
+    
+            tickets.forEach(ticket => {
+                const ticketDiv = document.createElement("div");
+                ticketDiv.className = "ticket";
+    
+                // Set up the base ticket information
+                let ticketContent = `
+                    <h3>${ticket.eventName}</h3>
+                    <p>Date: ${ticket.eventDate}</p>
+                    <p>Seat: ${ticket.seat}</p>
+                    <p>Price: ${ticket.price != null ? '$' + ticket.price : 'N/A'}</p>
+                `;
+    
+                // If the ticket is on sale, display "On Sale" text and the "Sell Ticket" button
+                if (ticket.onSale) {
+                    ticketContent += `
+                        <p><strong>On Sale</strong></p>
+                        <button onclick="window.location.href='sellTicket.html?ticketId=${ticket.id}'">Sell Ticket</button>
+                    `;
+                } else {
+                    // If the ticket is not on sale, just display the "Sell Ticket" button
+                    ticketContent += `
+                        <button onclick="window.location.href='sellTicket.html?ticketId=${ticket.id}'">Sell Ticket</button>
+                    `;
+                }
+
+                ticketContent += `
+                    <button onclick="window.location.href='useTicket.html?ticketId=${ticket.id}'">Use Ticket</button>
+                `;
+    
+                ticketDiv.innerHTML = ticketContent;
+                container.appendChild(ticketDiv);
+            });
+        }
+
+        async function handleLogout(event) {
+            event.preventDefault();
+
+            try {
+                const response = await fetch("http://127.0.0.1:8080/logout", {
+                    method: "POST",
+                    credentials: "include"
+                });
+
+                if (response.ok) {
+                    console.log("Logged out successfully");
+                    alert("You have logged out successfully.");
+                    window.location.href = "/login";
+                } else {
+                    const errorText = await response.text();
+                    console.error("Logout failed:", errorText);
+                    alert("Failed to log out: " + errorText);
+                }
+            } catch (error) {
+                console.error("Error during logout:", error);
+                alert("An error occurred while logging out. Please try again.");
+            }
+        }
+    
+        document.addEventListener("DOMContentLoaded", fetchMyTickets);
+    </script>    
+</head>
+<body>
+    <header>
+        <h1>My Tickets</h1>
+        <p>Here are all the tickets you currently own.</p>
+    </header>
+
+    <div id="tickets-container" class="tickets-container"></div>
+
+    <div class="logout-container"></div>
+        <button onclick="handleLogout(event)">Logout</button>
+    </div>
+    
+    <footer>
+        <p>&copy; 2024 TicketIST.</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Use Ticket - TicketIST</title>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        async function fetchTicketDetails() {
+            const ticketId = window.location.pathname.split("/").pop().replace(".html", "");
+
+            if (!ticketId) {
+                alert("No ticket selected. Please go back and select a ticket.");
+                window.location.href = "myTickets.html";
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://127.0.0.1:8443/tickets/${ticketId}`, {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + localStorage.getItem("token")
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error("Failed to fetch ticket details. Status: " + response.status);
+                }
+
+                const ticket = await response.json();
+                displayTicketDetails(ticket);
+            } catch (error) {
+                console.error("Error fetching ticket details:", error);
+                alert("Unable to load ticket details. Please try again later.");
+            }
+        }
+
+        function displayTicketDetails(ticket) {
+            const container = document.getElementById("ticket-details-container");
+
+            container.innerHTML = `
+                <h2>${ticket.eventName}</h2>
+                <p>Date: ${ticket.eventDate}</p>
+                <p>Seat: ${ticket.seat}</p>
+                <p>Price: ${ticket.price ? ticket.price : 'N/A'}</p>
+                <button onclick="validateTicket(${ticket.id})">Validate Ticket</button>
+            `;
+        }
+
+        async function validateTicket(ticketId) {
+            try {
+                const response = await fetch(`http://127.0.0.1:8443/tickets/${ticketId}/validate`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + localStorage.getItem("token")
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error("Failed to validate ticket. Status: " + response.status);
+                }
+
+                alert("Ticket validated successfully! Enjoy your event.");
+                window.location.href = "myTickets.html";
+            } catch (error) {
+                console.error("Error validating ticket:", error);
+                alert("Unable to validate ticket. Please try again later.");
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", fetchTicketDetails);
+    </script>
+</head>
+<body>
+    <header>
+        <h1>Use Ticket</h1>
+        <p>Here are the details of your ticket.</p>
+    </header>
+
+    <div id="ticket-details-container" class="ticket-details-container"></div>
+
+    <footer>
+        <p>&copy; 2024 TicketIST.</p>
+    </footer>
+</body>
+</html>

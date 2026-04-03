@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - TicketIST</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script>
+        function validateForm() {
+            const username = document.getElementById("username").value;
+            const name = document.getElementById("name").value;
+            const phone = document.getElementById("phone").value;
+            const password = document.getElementById("password").value;
+
+            if (username.length < 6) {
+                alert("Username must be at least 6 characters.");
+                return false;
+            }
+
+            const nameRegex = /^[A-Za-z]+ [A-Za-z]+$/;
+            if (!nameRegex.test(name)) {
+                alert("Name must contain at least two words, and only letters.");
+                return false;
+            }
+
+            const phoneRegex = /^[0-9]{1,15}$/;
+            if (!phoneRegex.test(phone)) {
+                alert("Phone number must be only numbers and up to 15 digits.");
+                return false;
+            }
+
+            const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*()_+={}\[\]\\|;:'",.<>?/-]).{8,}$/;
+            if (!passwordRegex.test(password)) {
+                alert("Password must be at least 8 characters long, include letters, numbers, and at least one special character.");
+                return false;
+            }
+
+            return true;
+        }
+    </script>
+</head>
+<body>
+    <header>
+        <h1>Register for TicketIST</h1>
+        <p>Please fill in the form to create your account.</p>
+    </header>
+
+    <div class="form-container">
+        <form id="registerForm">
+            <input type="text" id="username" name="username" placeholder="Username" required>
+            <input type="text" id="name" name="name" placeholder="Full Name (First Last)" required>
+            <input type="text" id="phone" name="phone" placeholder="Phone Number" required>
+            <input type="password" id="password" name="password" placeholder="Password" required>
+            <button type="submit">Register</button>
+        </form>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 TicketIST.</p>
+    </footer>
+
+    <button class="register-button" onclick="window.location.href='login.html'">Login</button>
+
+    <!-- Modal -->
+    <div id="successModal" class="modal">
+        <div class="modal-content">
+            <h2>Registration Successful!</h2>
+            <p>You will be redirected to the login page.</p>
+            <button class="close-btn" id="closeModalBtn">OK</button>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("registerForm").addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const formData = {
+                username: document.getElementById("username").value,
+                name: document.getElementById("name").value,
+                phone: document.getElementById("phone").value,
+                password: CryptoJS.SHA256(document.getElementById("password").value).toString()
+            };
+
+            try {
+                const response = await fetch("http://127.0.0.1:8080/register", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.text();
+                if (response.ok) {
+                    const modal = document.getElementById("successModal");
+                    modal.style.display = "flex";
+
+                    document.getElementById("closeModalBtn").addEventListener("click", () => {
+                        modal.style.display = "none";
+                        window.location.href = "login.html";
+                    });
+                } else {
+                    alert("Registration failed: " + result);
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                alert("An error occurred during registration.");
+            }
+        });
+    </script>
+</body>
+</html>

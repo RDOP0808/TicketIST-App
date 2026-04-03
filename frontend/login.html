@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - TicketIST</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script>
+        let failedAttempts = 0;
+
+        function validateForm() {
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            if (username.includes(" ") || password.includes(" ")) {
+                alert("Username and password cannot contain spaces.");
+                return false;
+            }
+            return true;
+        }
+    </script>
+</head>
+<body>
+    <header>
+        <h1>Login to TicketIST</h1>
+    </header>
+
+    <div class="form-container">
+        <form id="loginForm" onsubmit="return validateForm()">
+            <input type="text" id="username" name="username" placeholder="Username" required>
+            <input type="password" id="password" name="password" placeholder="Password" required>
+            <button type="submit">Login</button>
+        </form>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 TicketIST.</p>
+    </footer>
+
+    <button class="register-button" onclick="window.location.href='register.html'">Register</button>
+    <button class="validator-button" onclick="window.location.href='validatorLogin.html'">Login as Validator</button>
+
+    <script>
+        document.getElementById("loginForm").addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            if (failedAttempts >= 3) {
+                alert("Too many failed login attempts. Please try again later.");
+                return;
+            }
+
+            const formData = {
+                username: document.getElementById("username").value,
+                password: CryptoJS.SHA256(document.getElementById("password").value).toString()
+            };
+
+            try {
+                const response = await fetch("http://127.0.0.1:8080/login", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(formData),
+                    credentials: "include"
+                });
+
+                if (!response.ok) {
+                    failedAttempts++;
+                    const errorText = await response.text();
+                    console.error("Server error response:", errorText);
+                    alert("Login failed: " + errorText);
+                    return;
+                }
+
+                const result = await response.text();
+                console.log("Login success:", result);
+                window.location.href = "myPage.html";
+            } catch (error) {
+                console.error("Error during login:", error);
+                alert("An error occurred during login. Please check your connection and try again.");
+            }
+        });
+
+    </script>
+</body>
+</html>

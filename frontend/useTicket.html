@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Use Ticket - TicketIST</title>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        async function fetchTicketDetails() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const ticketId = urlParams.get("ticketId");
+
+            const ticketInfoContainer = document.getElementById("ticket-info");
+            ticketInfoContainer.innerHTML = "<p>Loading ticket details...</p>";
+
+            if (!ticketId) {
+                ticketInfoContainer.innerHTML = "<p>Error: No ticket ID provided.</p>";
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://127.0.0.1:8080/useTicket/${ticketId}`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    credentials: "include"
+                });
+
+                if (!response.ok) {
+                    const errorMessage = `Error: Unable to fetch ticket details (Status: ${response.status})`;
+                    ticketInfoContainer.innerHTML = `<p>${errorMessage}</p>`;
+                    console.error(errorMessage);
+                    return;
+                }
+
+                const ticket = await response.json();
+
+                if (!ticket || !ticket.ownerName || !ticket.validationCode || !ticket.phoneNumber) {
+                    ticketInfoContainer.innerHTML = "<p>Error: Missing required ticket information.</p>";
+                } else {
+                    ticketInfoContainer.innerHTML = `
+                        <h3>Ticket Details</h3>
+                        <p><strong>Ticket Number:</strong> ${ticketId}</p>
+                        <p><strong>Owner Name:</strong> ${ticket.ownerName}</p>
+                        <p><strong>Validation Code:</strong> ${ticket.validationCode}</p>
+                        <p><strong>Validator Phone Number:</strong> ${ticket.phoneNumber}</p>
+                        <button onclick="handleUseTicket('${ticketId}', '${ticket.validationCode}', '${ticket.phoneNumber}')">Use Ticket</button>
+                    `;
+                }
+            } catch (error) {
+                console.error("Error fetching ticket details:", error);
+                ticketInfoContainer.innerHTML = "<p>Error: Unable to fetch ticket details. Please try again later.</p>";
+            }
+        }
+
+        async function handleUseTicket(ticketId, validationCode, validatorPhoneNumber) {
+            alert(`To validate this ticket, send an SMS to the validator's phone number (${validatorPhoneNumber}) with the validation code (${validationCode}).`);
+        }
+
+        function goBack() {
+            window.history.back();
+        }
+
+        document.addEventListener("DOMContentLoaded", fetchTicketDetails);
+    </script>
+</head>
+<body>
+    <header>
+        <h1>Use Ticket</h1>
+        <p>Validate and view ticket details.</p>
+    </header>
+
+    <main>
+        <section id="ticket-info" class="ticket-info">
+            <!-- Ticket details will be displayed here -->
+        </section>
+
+        <div class="action-buttons">
+            <button onclick="goBack()">Go Back</button>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 TicketIST. All rights reserved.</p>
+    </footer>
+</body>
+</html>
